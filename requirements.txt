@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+sqlmodel
+asyncpg
+aiosqlite
+python-dotenv
+pydantic-settings

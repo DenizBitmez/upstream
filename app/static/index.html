@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UpStream | DevOps Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-green: #2ea043;
+            --accent-red: #da3633;
+            --border-color: #30363d;
+            --glow-green: 0 0 10px rgba(46, 160, 67, 0.4);
+            --glow-red: 0 0 10px rgba(218, 54, 51, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(13, 17, 23, 0.95);
+        }
+
+        .brand {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand span {
+            color: var(--accent-green);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: var(--glow-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-green);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--text-secondary);
+            transition: background-color 0.3s;
+        }
+
+        .card.online::before {
+            background-color: var(--accent-green);
+        }
+
+        .card.offline::before {
+            background-color: var(--accent-red);
+        }
+
+        .card.offline {
+            border-color: rgba(218, 54, 51, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .site-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .site-url {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 0.25rem;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 100px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .online .status-badge {
+            background-color: rgba(46, 160, 67, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(46, 160, 67, 0.2);
+        }
+
+        .offline .status-badge {
+            background-color: rgba(218, 54, 51, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(218, 54, 51, 0.2);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .console-log {
+            margin-top: 2rem;
+            background: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            height: 200px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+        }
+
+        .log-entry {
+            margin-bottom: 0.5rem;
+        }
+
+        .log-time {
+            color: #58a6ff;
+            margin-right: 0.5rem;
+        }
+
+        .log-msg {
+            color: #c9d1d9;
+        }
+
+        .connection-status {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: auto;
+            /* Push to right */
+            margin-right: 1.5rem;
+        }
+
+        /* NEW STYLES FOR MODAL & BUTTON */
+        .btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background-color: rgba(46, 160, 67, 0.1);
+            box-shadow: var(--glow-green);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-green);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-green);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <span>&gt;_</span> UpStream Dashboard
+        </div>
+        <div class="connection-status" id="connectionStatus">
+            <div class="status-dot" id="connectionDot"
+                style="background-color: var(--text-secondary); animation: none;"></div>
+            <span id="connectionText">Connecting...</span>
+        </div>
+        <button class="btn" onclick="openModal()">+ New Target</button>
+    </header>
+
+    <main>
+        <div class="grid" id="siteGrid">
+            <!-- Cards will be injected here -->
+        </div>
+
+        <div class="console-log" id="consoleLog">
+            <div class="log-entry">
+                <span class="log-time">[SYSTEM]</span>
+                <span class="log-msg">Dashboard initialized. Waiting for stream...</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2>&gt; Add Target</h2>
+            <form id="addSiteForm">
+                <div class="form-group">
+                    <label>NAME</label>
+                    <input type="text" id="siteName" placeholder="e.g. Production API" required>
+                </div>
+                <div class="form-group">
+                    <label>URL</label>
+                    <input type="url" id="siteUrl" placeholder="https://api.example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>INTERVAL (SEC)</label>
+                    <input type="number" id="siteInterval" value="60" min="5" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn"
+                        style="border-color: var(--text-secondary); color: var(--text-secondary);"
+                        onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn">Deploy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const siteGrid = document.getElementById('siteGrid');
+        const consoleLog = document.getElementById('consoleLog');
+        const connectionDot = document.getElementById("connectionDot");
+        const connectionText = document.getElementById("connectionText");
+        const modalOverlay = document.getElementById('modalOverlay');
+
+        const sites = new Map();
+
+        function openModal() {
+            modalOverlay.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modalOverlay.style.display = 'none';
+        }
+
+        document.getElementById('addSiteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('siteName').value;
+            const url = document.getElementById('siteUrl').value;
+            const interval = document.getElementById('siteInterval').value;
+
+            try {
+                const resp = await fetch('/sites/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        url: url,
+                        interval_seconds: parseInt(interval),
+                        is_active: true
+                    })
+                });
+
+                if (resp.ok) {
+                    const newSite = await resp.json();
+                    closeModal();
+                    log(`Target deployed: ${newSite.name}`);
+                    // Trigger an immediate manual verification (optional, or just wait for WS)
+                    updateCard({
+                        site_id: newSite.id,
+                        is_online: true,
+                        latency_ms: 0,
+                        status_code: 0,
+                        name: newSite.name,
+                        url: newSite.url
+                    }, true);
+                    document.getElementById('addSiteForm').reset();
+                } else {
+                    alert('Submission failed');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection error');
+            }
+        });
+
+        function connect() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+
+            ws.onopen = () => {
+                connectionText.textContent = "Live Stream Active";
+                connectionDot.style.backgroundColor = "var(--accent-green)";
+                connectionDot.style.animation = "pulse 2s infinite";
+                log("Connected to UpStream Core.");
+
+                // Fetch initial sites
+                fetch('/sites/')
+                    .then(r => r.json())
+                    .then(data => {
+                        data.forEach(site => updateCard({
+                            site_id: site.id,
+                            is_online: site.is_active, // Initial assumption
+                            latency_ms: 0,
+                            status_code: 0,
+                            name: site.name,
+                            url: site.url
+                        }, true));
+                    });
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                log(`Received update for Site #${data.site_id} (${data.status_code})`);
+                updateCard(data);
+            };
+
+            ws.onclose = () => {
+                connectionText.textContent = "Disconnected - Retrying...";
+                connectionDot.style.backgroundColor = "var(--accent-red)";
+                connectionDot.style.animation = "none";
+                log("Connection lost. Reconnecting in 3s...");
+                setTimeout(connect, 3000);
+            };
+        }
+
+        function updateCard(data, isInitial = false) {
+            let card = sites.get(data.site_id);
+            const statusClass = data.is_online ? 'online' : 'offline';
+            const statusText = data.is_online ? 'OPERATIONAL' : 'DOWN';
+
+            // If it's a new update but we don't have the site info (name/url) yet, 
+            // we might need to fetch it or wait. For simplicity, we assume we fetch all sites on load.
+            // If data contains name/url (initial load), we use it. 
+
+            if (!card) {
+                // Create new card
+                const el = document.createElement('div');
+                el.className = `card ${statusClass}`;
+                el.innerHTML = `
+                    <div class="card-header">
+                        <div>
+                            <div class="site-name">${data.name || 'Site #' + data.site_id}</div>
+                            <div class="site-url">${data.url || 'Loading...'}</div>
+                        </div>
+                        <span class="status-badge">${statusText}</span>
+                    </div>
+                    <div class="metrics">
+                        <div class="metric-item">
+                            <span class="metric-label">LATENCY</span>
+                            <span class="metric-value latency">${data.latency_ms ? data.latency_ms.toFixed(0) : '-'}ms</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">STATUS CODE</span>
+                            <span class="metric-value code">${data.status_code || '-'}</span>
+                        </div>
+                    </div>
+                `;
+                siteGrid.appendChild(el);
+                sites.set(data.site_id, el);
+                card = el;
+            } else {
+                // Update existing card
+                card.className = `card ${statusClass}`;
+                card.querySelector('.status-badge').textContent = statusText;
+                card.querySelector('.latency').textContent = (data.latency_ms ? data.latency_ms.toFixed(0) : '-') + 'ms';
+                card.querySelector('.code').textContent = data.status_code || '-';
+            }
+        }
+
+        function log(msg) {
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${time}]</span><span class="log-msg">${msg}</span>`;
+            consoleLog.insertBefore(entry, consoleLog.firstChild);
+        }
+
+        connect();
+    </script>
+</body>
+
+</html>
