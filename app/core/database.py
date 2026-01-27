@@ -8,7 +8,7 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-# Handle SQLite specific configuration
+# Handle Database specific configuration
 connect_args = {}
 if "sqlite" in DATABASE_URL:
     connect_args = {"check_same_thread": False}
@@ -17,7 +17,7 @@ engine = create_async_engine(
     DATABASE_URL, 
     echo=True, 
     future=True,
-    connect_args=connect_args
+    # connect_args=connect_args # asyncpg doesn't support check_same_thread
 )
 
 async def init_db():

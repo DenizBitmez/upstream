@@ -21,7 +21,7 @@ async def test_api():
         site_data = {
             "name": "Google",
             "url": "https://www.google.com",
-            "interval_seconds": 10,
+            "interval_seconds": 60,
             "is_active": True
         }
         print("Creating site...")

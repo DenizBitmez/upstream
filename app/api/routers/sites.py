@@ -1,14 +1,16 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlmodel import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 from app.core.database import get_session
 from app.models.models import MonitoredSite
+from app.core.security import limiter
 
 router = APIRouter(prefix="/sites", tags=["Sites"])
 
 @router.post("/", response_model=MonitoredSite)
-async def create_site(site: MonitoredSite, session: AsyncSession = Depends(get_session)):
+@limiter.limit("5/minute")
+async def create_site(request: Request, site: MonitoredSite, session: AsyncSession = Depends(get_session)):
     session.add(site)
     await session.commit()
     await session.refresh(site)

@@ -3,6 +3,12 @@ from contextlib import asynccontextmanager
 import asyncio
 from dotenv import load_dotenv
 from app.core.database import init_db
+from app.core.security import limiter
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.errors import RateLimitExceeded
+from slowapi import _rate_limit_exceeded_handler
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 load_dotenv()
 
@@ -26,6 +32,24 @@ async def lifespan(app: FastAPI):
     task.cancel()
 
 app = FastAPI(title="UpStream API", lifespan=lifespan)
+
+# Security Middleware
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # In production, this should be specific domains
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.add_middleware(
+    TrustedHostMiddleware, 
+    allowed_hosts=["*"] # In production, this should be specific hosts
+)
 
 app.include_router(sites.router)
 app.include_router(stats.router)
